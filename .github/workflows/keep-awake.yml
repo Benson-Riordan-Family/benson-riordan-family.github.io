@@ -1,0 +1,18 @@
+# Every two days: makes one small read from the family's free Supabase store so it never
+# goes to sleep. Needs one repo secret, SUPABASE_KEY (the project's publishable key).
+name: Keep family store awake
+on:
+  schedule:
+    - cron: '23 16 */2 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        env:
+          KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          curl -sSf -o /dev/null -w "status %{http_code}\n" \
+            "https://egtpsomuuxdfvcbxuifi.supabase.co/rest/v1/notes?select=id&limit=1" -H "apikey: $KEY"
